@@ -6,7 +6,6 @@ import os
 TOKEN = os.environ.get("BOT_TOKEN")
 BONUS = 700
 
-# Database
 conn = sqlite3.connect('referral.db', check_same_thread=False)
 c = conn.cursor()
 c.execute('''CREATE TABLE IF NOT EXISTS users 
@@ -15,7 +14,6 @@ c.execute('''CREATE TABLE IF NOT EXISTS users
               saldo INTEGER DEFAULT 0, tugas_selesai INTEGER DEFAULT 0)''')
 conn.commit()
 
-# ============ /START ============
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     user_id = user.id
@@ -68,7 +66,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ MENU UTAMA ============
 async def menu_utama(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -104,64 +101,44 @@ Pilih menu di bawah 👇"""
     
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ AMBIL TUGAS ============
 async def menu_tugas(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    
     keyboard = [
         [InlineKeyboardButton("📘 TUGAS FACEBOOK", callback_data="tugas_fb")],
         [InlineKeyboardButton("🎵 TUGAS TIKTOK", callback_data="tugas_tt")],
         [InlineKeyboardButton("📷 TUGAS INSTAGRAM", callback_data="tugas_ig")],
         [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
     ]
-    
     text = """📋 PILIH TUGAS
 ━━━━━━━━━━━━━━━━━━━━━━
-
-Selesaikan tugas untuk dapat saldo!
 
 💰 Facebook: Rp500/tugas
 💰 TikTok: Rp700/tugas
 💰 Instagram: Rp600/tugas
 
 Pilih tugas di bawah 👇"""
-    
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ REDEEM ============
 async def menu_redeem(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    
-    keyboard = [
-        [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
-    ]
-    
+    keyboard = [[InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")]]
     text = """✨🎫 REDEEM VOUCHER 🎫✨
 ━━━━━━━━━━━━━━━━━━━━━━
 
 🎫 Voucher aktif Anda
    belum ada
 
-⌨️ Kirim kode voucher Anda sekarang.
-
-💡 Cara redeem:
-1. Dapatkan kode voucher
-2. Kirim ke chat ini
-3. Saldo otomatis masuk!"""
-    
+⌨️ Kirim kode voucher Anda sekarang."""
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ SALDO SAYA ============
 async def menu_saldo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     user_id = query.from_user.id
-    
     c.execute("SELECT saldo FROM users WHERE user_id = ?", (user_id,))
     saldo = c.fetchone()[0]
-    
     keyboard = [
         [InlineKeyboardButton("DANA", callback_data="wd_dana"),
          InlineKeyboardButton("GoPay", callback_data="wd_gopay")],
@@ -169,7 +146,6 @@ async def menu_saldo(update: Update, context: ContextTypes.DEFAULT_TYPE):
          InlineKeyboardButton("ShopeePay", callback_data="wd_shopee")],
         [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
     ]
-    
     text = f"""✨🎀 DOMPET SAYA 🎀✨
 ━━━━━━━━━━━━━━━━━━━━━━
 
@@ -180,27 +156,22 @@ async def menu_saldo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 ✅ Syarat: min. 25 tugas
 
 👇 Pilih metode penarikan:"""
-    
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ REFFERAL ============
 async def menu_referral(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     user_id = query.from_user.id
     username = query.from_user.username or str(user_id)
     referral_link = f"https://t.me/Buzzplay_bot?start=ref_{user_id}"
-    
     c.execute("SELECT referral_count FROM users WHERE user_id = ?", (user_id,))
     ref_count = c.fetchone()[0]
     total_bonus = ref_count * BONUS
-    
     keyboard = [
         [InlineKeyboardButton("📤 Bagikan Link", 
-         url=f"https://t.me/share/url?url={referral_link}&text=Join%20BUZZPLAY%20ID!%20Dapat%20bonus!")],
+         url=f"https://t.me/share/url?url={referral_link}&text=Join%20BUZZPLAY%20ID!")],
         [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
     ]
-    
     text = f"""👥 REFFERAL PROGRAM 👥
 ━━━━━━━━━━━━━━━━━━━━━━
 
@@ -208,36 +179,24 @@ async def menu_referral(update: Update, context: ContextTypes.DEFAULT_TYPE):
 💰 Bonus per teman: Rp{BONUS}
 💵 Total bonus: Rp{total_bonus}
 
-🎯 Keuntungan Referral
-• Rp{BONUS} untuk setiap teman yang bergabung
-
 🔗 Link Referral Anda:
 {referral_link}
 
 ✨ Bagikan link ini ke teman-temanmu!"""
-    
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ LEADERBOARD ============
 async def menu_leaderboard(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    
     c.execute("SELECT username, referral_count FROM users ORDER BY referral_count DESC LIMIT 6")
     top_users = c.fetchall()
-    
     medal = ["🥇", "🥈", "🥉", "🏅", "🏅", "🏅"]
     leaderboard_text = ""
-    for i, (username, count) in enumerate(top_users):
-        leaderboard_text += f"{medal[i]} @{username or 'Anonim'} - {count} referral\n"
-    
+    for i, (uname, count) in enumerate(top_users):
+        leaderboard_text += f"{medal[i]} @{uname or 'Anonim'} - {count} referral\n"
     if not top_users:
         leaderboard_text = "Belum ada peserta\n"
-    
-    keyboard = [
-        [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
-    ]
-    
+    keyboard = [[InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")]]
     text = f"""🏆 LEADERBOARD HARI INI 🏆
 ━━━━━━━━━━━━━━━━━━━━━━
 
@@ -248,60 +207,37 @@ async def menu_leaderboard(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 📊 Top Referral:
 {leaderboard_text}
-⏰ Reset & hadiah dibagikan otomatis jam 00:00 WIB"""
-    
+⏰ Reset jam 00:00 WIB"""
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ EVENT ============
 async def menu_event(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    
-    keyboard = [
-        [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
-    ]
-    
+    keyboard = [[InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")]]
     text = """🎁 EVENT SPESIAL 🎁
 ━━━━━━━━━━━━━━━━━━━━━━
 
-🔥 Belum ada event aktif
-
-Stay tuned untuk event menarik!"""
-    
+🔥 Belum ada event aktif"""
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ RIWAYAT ============
 async def menu_riwayat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    
-    keyboard = [
-        [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
-    ]
-    
+    keyboard = [[InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")]]
     text = """📊 RIWAYAT TRANSAKSI 📊
 ━━━━━━━━━━━━━━━━━━━━━━
 
-Belum ada transaksi.
-
-Selesaikan tugas untuk mulai mendapat saldo!"""
-    
+Belum ada transaksi."""
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ AKUN SAYA ============
 async def menu_akun(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     user_id = query.from_user.id
     username = query.from_user.username or str(user_id)
-    
     c.execute("SELECT saldo, tugas_selesai, referral_count FROM users WHERE user_id = ?", (user_id,))
     saldo, tugas, ref = c.fetchone()
-    
-    keyboard = [
-        [InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")],
-    ]
-    
+    keyboard = [[InlineKeyboardButton("◀️ BALIK MENU", callback_data="menu_utama")]]
     text = f"""📁 AKUN SAYA 📁
 ━━━━━━━━━━━━━━━━━━━━━━
 
@@ -311,33 +247,29 @@ async def menu_akun(update: Update, context: ContextTypes.DEFAULT_TYPE):
 💰 Saldo: Rp{saldo}
 ✅ Tugas selesai: {tugas}
 👥 Referral: {ref} orang"""
-    
     await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ SUB-TUGAS ============
 async def tugas_fb(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     keyboard = [[InlineKeyboardButton("◀️ KEMBALI", callback_data="tugas")]]
-    await query.edit_message_text("📘 TUGAS FACEBOOK\n\n1. Follow page kami\n2. Like 3 postingan\n3. Share 1 postingan\n\n💰 Reward: Rp500\n\nKirim screenshot bukti setelah selesai!", reply_markup=InlineKeyboardMarkup(keyboard))
+    await query.edit_message_text("📘 TUGAS FACEBOOK\n\n1. Follow page\n2. Like 3 postingan\n3. Share 1 postingan\n\n💰 Reward: Rp500", reply_markup=InlineKeyboardMarkup(keyboard))
 
 async def tugas_tt(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     keyboard = [[InlineKeyboardButton("◀️ KEMBALI", callback_data="tugas")]]
-    await query.edit_message_text("🎵 TUGAS TIKTOK\n\n1. Follow akun kami\n2. Like 5 video\n3. Comment 1 video\n\n💰 Reward: Rp700\n\nKirim screenshot bukti setelah selesai!", reply_markup=InlineKeyboardMarkup(keyboard))
+    await query.edit_message_text("🎵 TUGAS TIKTOK\n\n1. Follow akun\n2. Like 5 video\n3. Comment 1 video\n\n💰 Reward: Rp700", reply_markup=InlineKeyboardMarkup(keyboard))
 
 async def tugas_ig(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     keyboard = [[InlineKeyboardButton("◀️ KEMBALI", callback_data="tugas")]]
-    await query.edit_message_text("📷 TUGAS INSTAGRAM\n\n1. Follow akun kami\n2. Like 5 postingan\n3. Story mention\n\n💰 Reward: Rp600\n\nKirim screenshot bukti setelah selesai!", reply_markup=InlineKeyboardMarkup(keyboard))
+    await query.edit_message_text("📷 TUGAS INSTAGRAM\n\n1. Follow akun\n2. Like 5 postingan\n3. Story mention\n\n💰 Reward: Rp600", reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ BUTTON HANDLER ============
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     data = query.data
-    
     handlers = {
         "menu_utama": menu_utama,
         "tugas": menu_tugas,
@@ -352,13 +284,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "tugas_tt": tugas_tt,
         "tugas_ig": tugas_ig,
     }
-    
     if data in handlers:
         await handlers[data](update, context)
     else:
         await query.answer("Segera hadir!")
 
-# ============ JALANKAN BOT ============
 app = Application.builder().token(TOKEN).build()
 app.add_handler(CommandHandler("start", start))
 app.add_handler(CallbackQueryHandler(button_handler))
