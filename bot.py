@@ -333,7 +333,7 @@ async def tugas_ig(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [[InlineKeyboardButton("◀️ KEMBALI", callback_data="tugas")]]
     await query.edit_message_text("📷 TUGAS INSTAGRAM\n\n1. Follow akun kami\n2. Like 5 postingan\n3. Story mention\n\n💰 Reward: Rp600\n\nKirim screenshot bukti setelah selesai!", reply_markup=InlineKeyboardMarkup(keyboard))
 
-# ============ BUTTON HANDLER (SUDAH DIPERBAIKI!) ============
+# ============ BUTTON HANDLER ============
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     data = query.data
